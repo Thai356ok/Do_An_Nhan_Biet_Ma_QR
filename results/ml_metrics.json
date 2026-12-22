@@ -1,0 +1,302 @@
+[
+  {
+    "name": "HOG + LBP | Logistic Reg",
+    "config": {
+      "patch_size": 64,
+      "feature_mode": "hog_lbp",
+      "hog_orientations": 9,
+      "hog_pixels_per_cell": [
+        8,
+        8
+      ],
+      "hog_cells_per_block": [
+        2,
+        2
+      ],
+      "lbp_points": 8,
+      "lbp_radius": 1,
+      "lbp_method": "uniform",
+      "lbp_grid": [
+        4,
+        4
+      ],
+      "model_type": "logistic_regression",
+      "use_pca": false,
+      "pca_variance": 0.95,
+      "svm_c": 1.0,
+      "knn_neighbors": 5,
+      "rf_estimators": 150,
+      "random_state": 42
+    },
+    "feature_dim": 1924,
+    "cv_f1_mean": 1.0,
+    "cv_f1_std": 0.0,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0,
+    "train_time_ms": 13.577900012023747,
+    "infer_ms_per_patch": 0.015319791297467114,
+    "confusion_matrix": [
+      [
+        48,
+        0
+      ],
+      [
+        0,
+        48
+      ]
+    ]
+  },
+  {
+    "name": "HOG + LBP | Linear SVM",
+    "config": {
+      "patch_size": 64,
+      "feature_mode": "hog_lbp",
+      "hog_orientations": 9,
+      "hog_pixels_per_cell": [
+        8,
+        8
+      ],
+      "hog_cells_per_block": [
+        2,
+        2
+      ],
+      "lbp_points": 8,
+      "lbp_radius": 1,
+      "lbp_method": "uniform",
+      "lbp_grid": [
+        4,
+        4
+      ],
+      "model_type": "linear_svm",
+      "use_pca": false,
+      "pca_variance": 0.95,
+      "svm_c": 1.0,
+      "knn_neighbors": 5,
+      "rf_estimators": 150,
+      "random_state": 42
+    },
+    "feature_dim": 1924,
+    "cv_f1_mean": 1.0,
+    "cv_f1_std": 0.0,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0,
+    "train_time_ms": 66.75269996048883,
+    "infer_ms_per_patch": 0.0630656249995809,
+    "confusion_matrix": [
+      [
+        48,
+        0
+      ],
+      [
+        0,
+        48
+      ]
+    ]
+  },
+  {
+    "name": "HOG + LBP + PCA | RBF SVM",
+    "config": {
+      "patch_size": 64,
+      "feature_mode": "hog_lbp",
+      "hog_orientations": 9,
+      "hog_pixels_per_cell": [
+        8,
+        8
+      ],
+      "hog_cells_per_block": [
+        2,
+        2
+      ],
+      "lbp_points": 8,
+      "lbp_radius": 1,
+      "lbp_method": "uniform",
+      "lbp_grid": [
+        4,
+        4
+      ],
+      "model_type": "rbf_svm",
+      "use_pca": true,
+      "pca_variance": 0.95,
+      "svm_c": 1.0,
+      "knn_neighbors": 5,
+      "rf_estimators": 150,
+      "random_state": 42
+    },
+    "feature_dim": 1924,
+    "cv_f1_mean": 1.0,
+    "cv_f1_std": 0.0,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0,
+    "train_time_ms": 132.75799999246374,
+    "infer_ms_per_patch": 0.07598750016768463,
+    "confusion_matrix": [
+      [
+        48,
+        0
+      ],
+      [
+        0,
+        48
+      ]
+    ]
+  },
+  {
+    "name": "HOG + LBP | Random Forest",
+    "config": {
+      "patch_size": 64,
+      "feature_mode": "hog_lbp",
+      "hog_orientations": 9,
+      "hog_pixels_per_cell": [
+        8,
+        8
+      ],
+      "hog_cells_per_block": [
+        2,
+        2
+      ],
+      "lbp_points": 8,
+      "lbp_radius": 1,
+      "lbp_method": "uniform",
+      "lbp_grid": [
+        4,
+        4
+      ],
+      "model_type": "random_forest",
+      "use_pca": false,
+      "pca_variance": 0.95,
+      "svm_c": 1.0,
+      "knn_neighbors": 5,
+      "rf_estimators": 150,
+      "random_state": 42
+    },
+    "feature_dim": 1924,
+    "cv_f1_mean": 1.0,
+    "cv_f1_std": 0.0,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0,
+    "train_time_ms": 242.68589995335788,
+    "infer_ms_per_patch": 0.5618552083130149,
+    "confusion_matrix": [
+      [
+        48,
+        0
+      ],
+      [
+        0,
+        48
+      ]
+    ]
+  },
+  {
+    "name": "LBP | K-NN (Chi-Square)",
+    "config": {
+      "patch_size": 64,
+      "feature_mode": "lbp",
+      "hog_orientations": 9,
+      "hog_pixels_per_cell": [
+        8,
+        8
+      ],
+      "hog_cells_per_block": [
+        2,
+        2
+      ],
+      "lbp_points": 8,
+      "lbp_radius": 1,
+      "lbp_method": "uniform",
+      "lbp_grid": [
+        4,
+        4
+      ],
+      "model_type": "knn_chisquare",
+      "use_pca": false,
+      "pca_variance": 0.95,
+      "svm_c": 1.0,
+      "knn_neighbors": 5,
+      "rf_estimators": 150,
+      "random_state": 42
+    },
+    "feature_dim": 160,
+    "cv_f1_mean": 0.9027079895157876,
+    "cv_f1_std": 0.022821794639156477,
+    "accuracy": 0.9479166666666666,
+    "precision": 0.9056603773584906,
+    "recall": 1.0,
+    "f1_score": 0.9504950495049505,
+    "roc_auc": 0.9819878472222223,
+    "train_time_ms": 1.141499960795045,
+    "infer_ms_per_patch": 6.863900000098511,
+    "confusion_matrix": [
+      [
+        43,
+        5
+      ],
+      [
+        0,
+        48
+      ]
+    ]
+  },
+  {
+    "name": "HOG | K-NN (Euclid)",
+    "config": {
+      "patch_size": 64,
+      "feature_mode": "hog",
+      "hog_orientations": 9,
+      "hog_pixels_per_cell": [
+        8,
+        8
+      ],
+      "hog_cells_per_block": [
+        2,
+        2
+      ],
+      "lbp_points": 8,
+      "lbp_radius": 1,
+      "lbp_method": "uniform",
+      "lbp_grid": [
+        4,
+        4
+      ],
+      "model_type": "knn_euclid",
+      "use_pca": false,
+      "pca_variance": 0.95,
+      "svm_c": 1.0,
+      "knn_neighbors": 5,
+      "rf_estimators": 150,
+      "random_state": 42
+    },
+    "feature_dim": 1764,
+    "cv_f1_mean": 0.9508948103032611,
+    "cv_f1_std": 0.022494003763942626,
+    "accuracy": 0.9166666666666666,
+    "precision": 1.0,
+    "recall": 0.8333333333333334,
+    "f1_score": 0.9090909090909091,
+    "roc_auc": 0.9782986111111113,
+    "train_time_ms": 10.239600029308349,
+    "infer_ms_per_patch": 0.45578124991152436,
+    "confusion_matrix": [
+      [
+        48,
+        0
+      ],
+      [
+        8,
+        40
+      ]
+    ]
+  }
+]
