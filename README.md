@@ -2,3 +2,4 @@
 Do an Thi giac may tinh - He thong nhan biet ma QR
 
 Trần Quốc Thái - 23200139
+Nguyễn Trọng Thức - 23200149
