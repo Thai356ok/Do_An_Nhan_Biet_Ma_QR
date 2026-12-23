@@ -27,6 +27,7 @@ from src.pipeline import (
     PipelineConfig,
     QRRecognitionPipeline,
     build_benchmark_scenarios,
+    load_pipeline_config,
     run_scenario_benchmark,
 )
 
@@ -59,12 +60,13 @@ def _read_image_unicode(path: Path) -> np.ndarray | None:
 @st.cache_resource
 def get_pipeline() -> QRRecognitionPipeline:
     """Khởi tạo và lưu đệm pipeline (bao gồm mô hình ML) giữa các lần tương tác giao diện."""
-    return QRRecognitionPipeline()
+    return QRRecognitionPipeline(config=load_pipeline_config())
 
 
 def build_sidebar_config(pipeline: QRRecognitionPipeline) -> PipelineConfig:
-    """Tạo thanh cấu hình bên trái cho phép tinh chỉnh trực tiếp từng khâu xử lý ảnh."""
+    """Tạo thanh cấu hình bên trái, lấy giá trị khởi tạo mặc định từ config/config.json."""
     st.sidebar.title("Cấu hình Pipeline")
+    default_cfg = load_pipeline_config()
 
     with st.sidebar.expander("Trạng thái các module", expanded=False):
         for mod_name, loaded in pipeline.loaded_modules.items():
@@ -73,41 +75,53 @@ def build_sidebar_config(pipeline: QRRecognitionPipeline) -> PipelineConfig:
         st.write(f"- `pyzbar`: {'✅' if HAS_PYZBAR else 'ℹ️ dùng OpenCV'}")
 
     st.sidebar.subheader("1. Tiền xử lý ảnh")
+    enhance_opts = ["clahe", "global_hist", "gamma", "stretch", "none"]
+    enhance_idx = enhance_opts.index(default_cfg.enhance_method) if default_cfg.enhance_method in enhance_opts else 0
     enhance_method = st.sidebar.selectbox(
         "Cân bằng sáng / tương phản",
-        options=["clahe", "global_hist", "gamma", "stretch", "none"],
-        index=0,
+        options=enhance_opts,
+        index=enhance_idx,
     )
-    clahe_clip = st.sidebar.slider("CLAHE Clip Limit", 1.0, 5.0, 2.0, 0.5)
-    gamma_val = st.sidebar.slider("Hệ số Gamma", 0.5, 3.0, 1.5, 0.1)
+    clahe_clip = st.sidebar.slider("CLAHE Clip Limit", 1.0, 5.0, float(default_cfg.clahe_clip_limit), 0.5)
+    gamma_val = st.sidebar.slider("Hệ số Gamma", 0.5, 3.0, float(default_cfg.gamma), 0.1)
 
+    denoise_opts = ["median_gaussian", "median", "gaussian", "bilateral", "none"]
+    denoise_idx = denoise_opts.index(default_cfg.denoise_method) if default_cfg.denoise_method in denoise_opts else 0
     denoise_method = st.sidebar.selectbox(
         "Bộ lọc khử nhiễu",
-        options=["median_gaussian", "median", "gaussian", "bilateral", "none"],
-        index=0,
+        options=denoise_opts,
+        index=denoise_idx,
     )
-    median_k = st.sidebar.select_slider("Kích thước lọc Median", options=[3, 5, 7], value=3)
-    gaussian_k = st.sidebar.select_slider("Kích thước lọc Gaussian", options=[3, 5, 7], value=5)
+    k_opts = [3, 5, 7]
+    median_default = default_cfg.median_ksize if default_cfg.median_ksize in k_opts else 3
+    gaussian_default = default_cfg.gaussian_ksize if default_cfg.gaussian_ksize in k_opts else 5
+    median_k = st.sidebar.select_slider("Kích thước lọc Median", options=k_opts, value=median_default)
+    gaussian_k = st.sidebar.select_slider("Kích thước lọc Gaussian", options=k_opts, value=gaussian_default)
 
+    thresh_opts = ["adaptive", "otsu", "otsu_manual"]
+    thresh_idx = thresh_opts.index(default_cfg.threshold_method) if default_cfg.threshold_method in thresh_opts else 0
     threshold_method = st.sidebar.selectbox(
         "Phương pháp nhị phân hóa",
-        options=["adaptive", "otsu", "otsu_manual"],
-        index=0,
+        options=thresh_opts,
+        index=thresh_idx,
     )
-    adaptive_block = st.sidebar.slider("Adaptive Block Size", 11, 61, 31, 2)
-    adaptive_c = st.sidebar.slider("Adaptive C", 0, 15, 7, 1)
-    use_morph = st.sidebar.checkbox("Hậu xử lý hình thái học (Open/Close)", value=False)
+    adaptive_block = st.sidebar.slider("Adaptive Block Size", 11, 61, int(default_cfg.adaptive_block_size), 2)
+    adaptive_c = st.sidebar.slider("Adaptive C", 0, 15, int(default_cfg.adaptive_c), 1)
+    use_morph = st.sidebar.checkbox("Hậu xử lý hình thái học (Open/Close)", value=bool(default_cfg.use_morphology))
 
     st.sidebar.subheader("2. Phát hiện & Nắn phẳng")
-    canny_sigma = st.sidebar.slider("Canny Sigma (ngưỡng tự động)", 0.10, 0.60, 0.33, 0.01)
-    enable_fallback = st.sidebar.checkbox("Bật dự phòng Canny + Harris", value=True)
-    patch_size = st.sidebar.select_slider("Kích thước ảnh QR sau nắn", options=[192, 256, 320], value=256)
+    canny_sigma = st.sidebar.slider("Canny Sigma (ngưỡng tự động)", 0.10, 0.60, float(default_cfg.canny_sigma), 0.01)
+    enable_fallback = st.sidebar.checkbox("Bật dự phòng Canny + Harris", value=bool(default_cfg.enable_fallback_quad))
+    patch_opts = [192, 256, 320]
+    patch_default = default_cfg.output_patch_size if default_cfg.output_patch_size in patch_opts else 256
+    patch_size = st.sidebar.select_slider("Kích thước ảnh QR sau nắn", options=patch_opts, value=patch_default)
 
     st.sidebar.subheader("3. Xác thực Học máy (ML)")
-    use_ml = st.sidebar.checkbox("Bật bộ lọc xác thực HOG/LBP + ML", value=True)
-    ml_thresh = st.sidebar.slider("Ngưỡng xác suất QR", 0.10, 0.95, 0.50, 0.05)
+    use_ml = st.sidebar.checkbox("Bật bộ lọc xác thực HOG/LBP + ML", value=bool(default_cfg.use_ml_filter))
+    ml_thresh = st.sidebar.slider("Ngưỡng xác suất QR", 0.10, 0.95, float(default_cfg.ml_threshold), 0.05)
 
     return PipelineConfig(
+        max_width=default_cfg.max_width,
         enhance_method=enhance_method,
         clahe_clip_limit=clahe_clip,
         gamma=gamma_val,

@@ -19,6 +19,7 @@ from typing import Any
 import cv2
 import numpy as np
 
+import json
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -95,6 +96,15 @@ class PipelineConfig:
     # Tham số chung
     extra_params: dict[str, Any] = field(default_factory=dict)
 
+def load_pipeline_config(config_path: str | Path = "config/config.json") -> PipelineConfig:
+    path = Path(config_path)
+    if not path.exists():
+        return PipelineConfig()
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    params = raw.get("pipeline", raw)
+    valid_fields = {f.name for f in PipelineConfig.__dataclass_fields__.values()}
+    filtered = {k: v for k, v in params.items() if k in valid_fields}
+    return PipelineConfig(**filtered)
 
 def _fallback_preprocess_with_steps(image: np.ndarray, cfg: PipelineConfig) -> dict[str, Any]:
     """Chuỗi tiền xử lý dự phòng khi chạy kiểm thử độc lập chưa có src/preprocessing.py."""
