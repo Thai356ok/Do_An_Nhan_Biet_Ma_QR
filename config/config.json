@@ -1,0 +1,24 @@
+{
+  "pipeline": {
+    "max_width": 1280,
+    "enhance_method": "clahe",
+    "clahe_clip_limit": 2.0,
+    "gamma": 1.5,
+    "denoise_method": "median_gaussian",
+    "median_ksize": 3,
+    "gaussian_ksize": 5,
+    "threshold_method": "adaptive",
+    "adaptive_block_size": 31,
+    "adaptive_c": 7,
+    "use_morphology": false,
+    "canny_sigma": 0.33,
+    "output_patch_size": 256,
+    "enable_fallback_quad": true,
+    "use_ml_filter": true,
+    "ml_threshold": 0.5
+  },
+  "paths": {
+    "ground_truth_csv": "data/ground_truth.csv",
+    "output_dir": "outputs"
+  }
+}
