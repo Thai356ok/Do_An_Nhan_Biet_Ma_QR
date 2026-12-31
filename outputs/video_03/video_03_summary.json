@@ -1,0 +1,68 @@
+{
+  "video": "video_03.mp4",
+  "resolution": "1280x720",
+  "source_fps": 25.0,
+  "frames": 1900,
+  "failed_frames": 0,
+  "duration_s": 76.0,
+  "events_total": 13,
+  "events_read": 10,
+  "unique_payloads": 10,
+  "frames_with_qr": 1522,
+  "processing_ms_mean": 50.78,
+  "processing_ms_p95": 175.11,
+  "fps_processing": 19.69,
+  "fps_end_to_end": 16.85,
+  "stage_ms_mean": {
+    "preprocessing": 10.34,
+    "detection": 18.82,
+    "ml_classification": 3.25,
+    "decoding": 17.39,
+    "tracking": 0.42
+  },
+  "config": {
+    "pipeline": {
+      "max_width": 1280,
+      "enhance_method": "clahe",
+      "clahe_clip_limit": 2.0,
+      "gamma": 1.5,
+      "denoise_method": "median_gaussian",
+      "median_ksize": 3,
+      "gaussian_ksize": 5,
+      "threshold_method": "adaptive",
+      "adaptive_block_size": 31,
+      "adaptive_c": 7,
+      "use_morphology": false,
+      "canny_sigma": 0.33,
+      "output_patch_size": 256,
+      "enable_fallback_quad": true,
+      "multi_binarize": true,
+      "lazy_fallback_maps": true,
+      "use_ml_filter": true,
+      "ml_threshold": 0.5,
+      "decode_verify": true,
+      "extra_params": {}
+    },
+    "tracking": {
+      "enabled": true,
+      "min_iou": 0.2,
+      "max_center_dist": 0.6,
+      "min_hits_unread": 5,
+      "max_lost_frames": 20,
+      "max_flow_frames": 15,
+      "min_flow_inliers": 12,
+      "min_flow_similarity": 0.55,
+      "min_relink_similarity": 0.8,
+      "stable_votes": 3,
+      "redecode_interval": 10
+    },
+    "video": {
+      "codec": "h264",
+      "bitrate_kbps": 2200,
+      "save_video": true,
+      "save_evidence": true,
+      "draw_trail": true,
+      "log_every": 250
+    }
+  }
+}

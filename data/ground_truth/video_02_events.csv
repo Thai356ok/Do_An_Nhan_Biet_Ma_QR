@@ -1,0 +1,13 @@
+﻿gt_id,payload,condition,start_frame,end_frame
+0,https://www.hcmus.edu.vn/tuyen-sinh,chuan,15,174
+1,SP-0147|Dien tro 10k|200,nghieng,195,359
+2,PHIEU-MUON-SACH-2026-0931,thieu_sang,390,549
+3,TAI-SAN-OSC-DS1054Z,thieu_sang,570,734
+4,BAN-SO-12,bong_do,765,934
+6,https://docs.python.org/3/,bong_do,955,1134
+7,VACCINE-LO-7781,nhieu_ma,1165,1329
+8,VACCINE-LO-7782,nhieu_ma,1165,1329
+9,VACCINE-LO-7783,nhieu_ma,1165,1329
+10,THE-GUI-XE-0456,che_khuat,1350,1509
+11,GHE-C07-RAP-3,nhieu,1540,1699
+12,https://opencv.org,nhieu,1720,1884

@@ -1,0 +1,12 @@
+﻿gt_id,payload,condition,start_frame,end_frame
+0,https://hcmus.edu.vn,chuan,15,159
+1,SP-0001|But bi xanh|5000,nghieng,175,334
+2,PHONG-THI-NGHIEM-DTVT-A301,thieu_sang,365,514
+3,https://github.com/opencv/opencv,thieu_sang,530,684
+4,SV-23200139,bong_do,715,859
+6,VE-XEM-PHIM-A12-20H30,bong_do,880,1039
+7,KHO-B2-KE-07,nhieu,1065,1214
+8,https://vi.wikipedia.org/wiki/QR,nhieu,1230,1384
+9,DON-HANG-88213,rung_lac,1415,1564
+10,MA-SO-XE-59X3-12345,xa_nho,1580,1734
+11,CONG-RA-VAO-SO-2,nhieu_ma,1580,1734

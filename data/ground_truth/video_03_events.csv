@@ -1,0 +1,12 @@
+﻿gt_id,payload,condition,start_frame,end_frame
+0,DON-HANG-90177,rung_lac,15,189
+1,TRAM-BUS-Q5-018,xa_nho,210,389
+2,THIET-BI-MAY-CHIEU-E204,mo_net,415,584
+3,KIEN-HANG-VN-552190,xoay,605,784
+4,HOA-DON-0000427,thieu_sang,815,979
+5,https://streamlit.io,nghieng,1000,1159
+7,MAU-XET-NGHIEM-3391,bong_do,1185,1354
+9,CA-PHE-TRUNG-NGUYEN-250G,dao_mau,1375,1534
+10,VE-TAU-SE1-TOA5-GHE32,che_khuat,1565,1714
+11,NHA-THUOC-LO-A1,nhieu_ma,1730,1884
+12,NHA-THUOC-LO-A2,nhieu_ma,1730,1884
