@@ -48,6 +48,12 @@ class DetectorConfig:
     output_size: int = 256
     dedup_iou_threshold: float = 0.45
 
+    # Cải tiến: tìm cụm định vị trên nhiều ảnh nhị phân (cửa sổ nhỏ + cửa sổ lớn + Otsu)
+    multi_binarize: bool = False
+    large_block_ratio: float = 0.16
+    # Tối ưu tốc độ cho video: chỉ tính Canny/Harris khi thật sự phải dùng tới bước dự phòng
+    lazy_fallback_maps: bool = False
+
 
 def compute_auto_canny(gray: np.ndarray, sigma: float = 0.33) -> np.ndarray:
     """
@@ -219,6 +225,9 @@ def find_finder_patterns(
     raw_finders: list[dict[str, Any]] = []
 
     for idx, cnt in enumerate(contours):
+        # Phần lớn đường viền không có viền con: loại sớm để tiết kiệm thời gian
+        if cfg.min_nested_depth > 0 and hier[idx][2] == -1:
+            continue
         area = float(cv2.contourArea(cnt))
         if area < cfg.min_finder_area:
             continue
@@ -257,6 +266,30 @@ def find_finder_patterns(
         )
 
     return _deduplicate_finders(raw_finders)
+
+
+def find_finder_patterns_multi(
+    binary: np.ndarray,
+    gray: np.ndarray,
+    config: DetectorConfig,
+) -> list[dict[str, Any]]:
+    """
+    Tìm cụm định vị trên 3 ảnh nhị phân rồi gộp kết quả.
+
+    Phân ngưỡng thích nghi với cửa sổ nhỏ (31 px) làm rỗng lõi đen của cụm định vị khi mã QR
+    chiếm nhiều pixel (lõi 3 module lớn hơn cửa sổ), nên tỷ lệ 1:1:3:1:1 không còn đúng.
+    Cửa sổ lớn (tỷ lệ theo cạnh ngắn của ảnh) và Otsu bù cho trường hợp đó; cửa sổ nhỏ vẫn
+    được giữ vì nhạy hơn với mã QR nhỏ.
+    """
+    block = max(31, int(round(min(gray.shape[:2]) * config.large_block_ratio)) | 1)
+    large = cv2.adaptiveThreshold(
+        gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, block, 7
+    )
+    _, otsu = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    merged: list[dict[str, Any]] = []
+    for img in (binary, large, otsu):
+        merged.extend(find_finder_patterns(img, config=config))
+    return _deduplicate_finders(merged)
 
 
 def order_quad_points(pts: np.ndarray) -> np.ndarray:
@@ -522,18 +555,29 @@ def detect_with_steps(
     if gray is None:
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image.copy()
 
-    edges = compute_auto_canny(gray, sigma=cfg.canny_sigma)
-    _, harris_mask = compute_harris_corner_map(
-        gray,
-        block_size=cfg.harris_block_size,
-        ksize=cfg.harris_ksize,
-        k=cfg.harris_k,
-        threshold_ratio=cfg.harris_threshold_ratio,
-    )
+    def fallback_maps() -> tuple[np.ndarray, np.ndarray]:
+        canny = compute_auto_canny(gray, sigma=cfg.canny_sigma)
+        _, corners = compute_harris_corner_map(
+            gray,
+            block_size=cfg.harris_block_size,
+            ksize=cfg.harris_ksize,
+            k=cfg.harris_k,
+            threshold_ratio=cfg.harris_threshold_ratio,
+        )
+        return canny, corners
 
-    finder_patterns = find_finder_patterns(binary, config=cfg)
+    if cfg.lazy_fallback_maps:
+        edges = np.zeros(gray.shape[:2], dtype=np.uint8)
+        harris_mask = np.zeros(gray.shape[:2], dtype=np.uint8)
+    else:
+        edges, harris_mask = fallback_maps()
+
+    if cfg.multi_binarize:
+        finder_patterns = find_finder_patterns_multi(binary, gray, cfg)
+    else:
+        finder_patterns = find_finder_patterns(binary, config=cfg)
     # Nếu ảnh nhị phân thích nghi làm rỗng tâm cụm định vị lớn, kết hợp kiểm tra thêm bằng Otsu
-    if len(finder_patterns) < 3:
+    if not cfg.multi_binarize and len(finder_patterns) < 3:
         _, otsu_bin = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
         otsu_finders = find_finder_patterns(otsu_bin, config=cfg)
         if len(otsu_finders) > len(finder_patterns):
@@ -572,6 +616,8 @@ def detect_with_steps(
     method_used = "finder_patterns"
     if not quads and cfg.enable_fallback_quad:
         method_used = "canny_harris_fallback"
+        if cfg.lazy_fallback_maps:
+            edges, harris_mask = fallback_maps()
         for quad in _find_fallback_quads_by_edges_and_harris(edges, harris_mask, cfg):
             if all(_quad_bbox_iou(quad, existing) < cfg.dedup_iou_threshold for existing in quads):
                 quads.append(quad)
