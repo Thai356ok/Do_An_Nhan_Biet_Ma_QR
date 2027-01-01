@@ -95,30 +95,42 @@ def _prepare_decode_variants(patch: np.ndarray) -> list[tuple[str, np.ndarray]]:
     return variants
 
 
-def _decode_with_pyzbar(img: np.ndarray) -> str:
-    """Giải mã bằng thư viện pyzbar (chỉ lọc chuẩn QRCODE)."""
+def _decode_with_pyzbar(img: np.ndarray) -> tuple[str, np.ndarray | None]:
+    """Giải mã bằng thư viện pyzbar (chỉ lọc chuẩn QRCODE); trả về (nội dung, đa giác vị trí)."""
     if not HAS_PYZBAR or pyzbar_decode is None:
-        return ""
+        return "", None
     try:
         decoded_objs = pyzbar_decode(img, symbols=[ZBarSymbol.QRCODE])
     except Exception:
-        return ""
+        return "", None
     for obj in decoded_objs:
         raw = obj.data
         if raw:
-            return raw.decode("utf-8", errors="replace").strip()
-    return ""
+            pts = np.array([[p.x, p.y] for p in obj.polygon], dtype=np.float32)
+            return raw.decode("utf-8", errors="replace").strip(), (pts if len(pts) == 4 else None)
+    return "", None
 
 
-def _decode_with_opencv(img: np.ndarray) -> str:
-    """Giải mã bằng tầng OpenCV QRCodeDetector trên ảnh mảnh đã nắn thẳng."""
+def _decode_with_opencv(img: np.ndarray) -> tuple[str, np.ndarray | None]:
+    """Giải mã bằng tầng OpenCV QRCodeDetector; trả về (nội dung, đa giác vị trí)."""
     try:
-        text, _, _ = _CV2_QR_DETECTOR.detectAndDecode(img)
+        text, pts, _ = _CV2_QR_DETECTOR.detectAndDecode(img)
         if text:
-            return text.strip()
+            poly = np.asarray(pts, dtype=np.float32).reshape(-1, 2) if pts is not None else None
+            return text.strip(), (poly if poly is not None and len(poly) == 4 else None)
     except cv2.error:
         pass
-    return ""
+    return "", None
+
+
+def _polygon_to_patch(polygon: np.ndarray | None, variant: str, patch: np.ndarray) -> np.ndarray | None:
+    """Đổi đa giác từ toạ độ ảnh biến thể (có lề, có phóng to) về toạ độ mảnh QR gốc."""
+    if polygon is None:
+        return None
+    if variant == "upscaled_otsu":
+        h, w = patch.shape[:2]
+        return (polygon - 24.0) * np.array([w / 320.0, h / 320.0], dtype=np.float32)
+    return polygon - 20.0
 
 
 def decode_qr_with_info(patch: np.ndarray) -> dict[str, Any]:
@@ -134,24 +146,26 @@ def decode_qr_with_info(patch: np.ndarray) -> dict[str, Any]:
     # Ưu tiên pyzbar trước (nếu có sẵn trên máy) vì chịu mờ và biến dạng nhẹ rất tốt
     if HAS_PYZBAR:
         for variant_name, img_var in variants:
-            text = _decode_with_pyzbar(img_var)
+            text, polygon = _decode_with_pyzbar(img_var)
             if text:
                 return {
                     "text": text,
                     "backend": "pyzbar",
                     "variant": variant_name,
                     "success": True,
+                    "polygon": _polygon_to_patch(polygon, variant_name, patch),
                 }
 
     # Dùng tầng giải mã OpenCV trên các biến thể đã chuẩn hóa
     for variant_name, img_var in variants:
-        text = _decode_with_opencv(img_var)
+        text, polygon = _decode_with_opencv(img_var)
         if text:
             return {
                 "text": text,
                 "backend": "opencv",
                 "variant": variant_name,
                 "success": True,
+                "polygon": _polygon_to_patch(polygon, variant_name, patch),
             }
 
     return {"text": "", "backend": "none", "variant": "failed", "success": False}
