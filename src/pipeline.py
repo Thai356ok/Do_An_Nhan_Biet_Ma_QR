@@ -11,10 +11,12 @@ Chuỗi 4 giai đoạn:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
+import logging
 from pathlib import Path
 import sys
 import time
-from typing import Any
+from typing import Any, Callable
 
 import cv2
 import numpy as np
@@ -87,13 +89,60 @@ class PipelineConfig:
     canny_sigma: float = 0.33
     output_patch_size: int = 256
     enable_fallback_quad: bool = True
+    multi_binarize: bool = False  # tìm cụm định vị trên nhiều ảnh nhị phân
+    lazy_fallback_maps: bool = False  # chỉ tính Canny/Harris khi cần dự phòng (nhanh hơn cho video)
 
     # Tham số xác thực Học máy
     use_ml_filter: bool = True
     ml_threshold: float = 0.50
+    decode_verify: bool = False  # ứng viên bị bộ phân loại loại vẫn được nhận nếu giải mã thành công
 
     # Tham số chung
     extra_params: dict[str, Any] = field(default_factory=dict)
+
+    # Tham số chi tiết của bộ phát hiện (mục "detector" trong file cấu hình)
+    detector_params: dict[str, Any] = field(default_factory=dict)
+
+
+def load_pipeline_config(config_path: str | Path = "config/config.json") -> PipelineConfig:
+    """Đọc mục "pipeline" và "detector" trong file JSON; đường dẫn tương đối tính từ thư mục gốc dự án."""
+    path = Path(config_path)
+    if not path.is_absolute() and not path.exists():
+        path = PROJECT_ROOT / path
+    if not path.exists():
+        return PipelineConfig()
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"File cấu hình sai cú pháp JSON ({path}): {exc}") from exc
+    params = raw.get("pipeline", raw)
+    valid_fields = set(PipelineConfig.__dataclass_fields__) - {"detector_params"}
+    filtered = {k: v for k, v in params.items() if k in valid_fields}
+    if "pipeline" in raw:
+        _warn_unknown("pipeline", set(params) - valid_fields)
+    return PipelineConfig(**filtered, detector_params=_read_detector_params(raw.get("detector", {})))
+
+
+# Các tham số của bộ phát hiện đã được đặt trong mục "pipeline"
+_DETECTOR_KEYS_IN_PIPELINE = {
+    "canny_sigma", "output_size", "enable_fallback_quad", "multi_binarize", "lazy_fallback_maps",
+}
+
+
+def _warn_unknown(section: str, names: set[str]) -> None:
+    if names:
+        logging.getLogger("qr_config").warning(
+            "Bỏ qua tham số không hợp lệ trong mục '%s': %s", section, ", ".join(sorted(names))
+        )
+
+
+def _read_detector_params(section: dict[str, Any]) -> dict[str, Any]:
+    """Lọc mục "detector": chỉ giữ các tham số có trong DetectorConfig và chưa có ở mục "pipeline"."""
+    if DetectorConfig is None:
+        return {}
+    valid = set(DetectorConfig.__dataclass_fields__) - _DETECTOR_KEYS_IN_PIPELINE
+    _warn_unknown("detector", set(section) - valid)
+    return {k: v for k, v in section.items() if k in valid}
 
 
 def _fallback_preprocess_with_steps(image: np.ndarray, cfg: PipelineConfig) -> dict[str, Any]:
@@ -223,6 +272,29 @@ def _fallback_verify_qr_patch(patch: np.ndarray, threshold: float = 0.5) -> tupl
     return bool(score >= threshold), score
 
 
+def _tighten_loose_box(
+    box: np.ndarray,
+    patch: np.ndarray,
+    polygon: np.ndarray | None,
+    min_coverage: float = 0.30,
+) -> np.ndarray:
+    """
+    Khung dự phòng Canny + Harris đôi khi phủ cả cảnh mà vẫn giải mã được vì mã QR nằm lọt
+    bên trong. Khi mã QR chỉ chiếm phần nhỏ của mảnh ảnh, thay khung bằng vị trí thật do bộ
+    giải mã trả về (đưa ngược từ mảnh đã nắn về ảnh gốc).
+    """
+    if polygon is None:
+        return box
+    h, w = patch.shape[:2]
+    hull = cv2.convexHull(polygon.astype(np.float32))
+    if cv2.contourArea(hull) >= min_coverage * float(h * w):
+        return box
+    src = np.array([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], dtype=np.float32)
+    mat = cv2.getPerspectiveTransform(src, np.asarray(box, dtype=np.float32).reshape(4, 2))
+    pts = cv2.perspectiveTransform(polygon.astype(np.float32).reshape(1, -1, 2), mat).reshape(-1, 2)
+    return cv2.boxPoints(cv2.minAreaRect(pts)) if len(pts) != 4 else pts.astype(np.float32)
+
+
 class QRRecognitionPipeline:
     """
     Lớp điều phối toàn bộ 4 giai đoạn nhận biết mã QR, hỗ trợ lưu đệm mô hình ML
@@ -275,6 +347,9 @@ class QRRecognitionPipeline:
                 canny_sigma=cfg.canny_sigma,
                 output_size=cfg.output_patch_size,
                 enable_fallback_quad=cfg.enable_fallback_quad,
+                multi_binarize=cfg.multi_binarize,
+                lazy_fallback_maps=cfg.lazy_fallback_maps,
+                **cfg.detector_params,
             )
             return detect_with_steps(image_aligned, binary, gray=gray_denoised, config=det_cfg)
         return _fallback_detect_with_steps(image_aligned, binary, gray_denoised, cfg)
@@ -297,11 +372,15 @@ class QRRecognitionPipeline:
         frame: np.ndarray,
         config: PipelineConfig | None = None,
         fps: float | None = None,
+        skip_decode: Callable[[np.ndarray], bool] | None = None,
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         """
         Thực thi trọn vẹn 4 giai đoạn trên một khung hình BGR và trả về:
         - results: Danh sách các mã QR đã vượt qua bộ lọc xác thực (kèm chuỗi giải mã).
         - artifacts: Từ điển ảnh trung gian và thống kê thời gian xử lý từng khâu.
+
+        skip_decode(box) -> True cho phép bộ theo dõi video bỏ qua khâu giải mã với mã QR
+        đã có nội dung ổn định, để tiết kiệm thời gian.
         """
         cfg = config or self.config
         t0 = time.perf_counter()
@@ -334,10 +413,16 @@ class QRRecognitionPipeline:
             passed = True if not cfg.use_ml_filter else is_qr
             dec_info = {"text": "", "backend": "skipped", "variant": "filtered_out", "success": False}
 
-            if passed:
+            if passed and skip_decode is not None and skip_decode(box):
+                dec_info = {"text": "", "backend": "skipped", "variant": "tracked", "success": False}
+            elif passed or cfg.decode_verify:
                 t_d0 = time.perf_counter()
                 dec_info = decode_qr_with_info(warped_patch)
                 t_dec_ms += (time.perf_counter() - t_d0) * 1000.0
+                # Mã QR có mã sửa lỗi Reed-Solomon nên giải mã được là bằng chứng chắc chắn
+                passed = passed or bool(dec_info["success"])
+                if cfg.decode_verify:
+                    box = _tighten_loose_box(box, warped_patch, dec_info.get("polygon"))
 
             candidate_entry = {
                 "box": box,
