@@ -1,0 +1,101 @@
+{
+  "baseline": {
+    "correct": 45,
+    "total": 85,
+    "rate": 0.5294117647058824,
+    "wrong_text": 0,
+    "ms_per_image": 23.147721107112115,
+    "groups": {
+      "phoi_canh": {
+        "correct": 8,
+        "total": 25
+      },
+      "to_giay": {
+        "correct": 2,
+        "total": 5
+      },
+      "can_canh": {
+        "correct": 5,
+        "total": 5
+      },
+      "giay_cong": {
+        "correct": 2,
+        "total": 8
+      },
+      "man_hinh": {
+        "correct": 5,
+        "total": 5
+      },
+      "nhieu_ma": {
+        "correct": 23,
+        "total": 37
+      }
+    }
+  },
+  "improved": {
+    "correct": 67,
+    "total": 85,
+    "rate": 0.788235294117647,
+    "wrong_text": 0,
+    "ms_per_image": 49.668393946376455,
+    "groups": {
+      "phoi_canh": {
+        "correct": 21,
+        "total": 25
+      },
+      "to_giay": {
+        "correct": 4,
+        "total": 5
+      },
+      "can_canh": {
+        "correct": 5,
+        "total": 5
+      },
+      "giay_cong": {
+        "correct": 2,
+        "total": 8
+      },
+      "man_hinh": {
+        "correct": 5,
+        "total": 5
+      },
+      "nhieu_ma": {
+        "correct": 30,
+        "total": 37
+      }
+    }
+  },
+  "opencv_direct": {
+    "correct": 78,
+    "total": 85,
+    "rate": 0.9176470588235294,
+    "wrong_text": 0,
+    "ms_per_image": 23.56179451778319,
+    "groups": {
+      "phoi_canh": {
+        "correct": 24,
+        "total": 25
+      },
+      "to_giay": {
+        "correct": 5,
+        "total": 5
+      },
+      "can_canh": {
+        "correct": 5,
+        "total": 5
+      },
+      "giay_cong": {
+        "correct": 2,
+        "total": 8
+      },
+      "man_hinh": {
+        "correct": 5,
+        "total": 5
+      },
+      "nhieu_ma": {
+        "correct": 37,
+        "total": 37
+      }
+    }
+  }
+}

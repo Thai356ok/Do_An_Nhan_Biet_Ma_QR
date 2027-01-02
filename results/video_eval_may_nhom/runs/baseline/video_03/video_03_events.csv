@@ -1,0 +1,10 @@
+﻿event_id,track_id,text,status,start_frame,end_frame,start_time_s,end_time_s,duration_s,frames_detected,frames_flow,votes,vote_ratio,mean_ml_score,evidence
+1,0,DON-HANG-90177,da_doc,15,189,0.6,7.56,7.0,160,0,160,1.0,0.998,
+2,0,TRAM-BUS-Q5-018,da_doc,210,389,8.4,15.56,7.2,180,0,180,1.0,1.0,
+3,0,THIET-BI-MAY-CHIEU-E204,da_doc,415,584,16.6,23.36,6.8,170,0,170,1.0,1.0,
+4,0,KIEN-HANG-VN-552190,da_doc,605,784,24.2,31.36,7.2,180,0,180,1.0,1.0,
+5,0,HOA-DON-0000427,da_doc,815,979,32.6,39.16,6.6,165,0,165,1.0,1.0,
+6,0,https://streamlit.io,da_doc,1000,1158,40.0,46.32,6.36,144,0,144,1.0,0.918,
+7,0,VE-TAU-SE1-TOA5-GHE32,da_doc,1565,1714,62.6,68.56,6.0,150,0,150,1.0,1.0,
+8,0,NHA-THUOC-LO-A2,da_doc,1730,1884,69.2,75.36,6.2,155,0,155,1.0,1.0,
+9,0,NHA-THUOC-LO-A1,da_doc,1730,1884,69.2,75.36,6.2,155,0,155,1.0,0.999,

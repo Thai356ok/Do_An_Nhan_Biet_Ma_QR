@@ -1,0 +1,11 @@
+﻿video,type,condition,payload,start_s,end_s,start_frame,end_frame,n_frames,image
+video_02,khong_doc_duoc,che_khuat,THE-GUI-XE-0456,54.16,60.36,1354,1509,156,video_02_khong_doc_duoc_f01432.jpg
+video_02,bo_sot,che_khuat,THE-GUI-XE-0456,54.0,54.12,1350,1353,4,video_02_bo_sot_f01352.jpg
+video_02,bao_sai,,,60.68,60.68,1517,1517,1,video_02_bao_sai_f01517.jpg
+video_03,bo_sot,dao_mau,CA-PHE-TRUNG-NGUYEN-250G,55.0,61.36,1375,1534,160,video_03_bo_sot_f01455.jpg
+video_03,bao_sai,,,56.28,57.4,1407,1435,10,video_03_bao_sai_f01413.jpg
+video_03,bo_sot,nghieng,https://streamlit.io,44.96,45.76,1124,1144,7,video_03_bo_sot_f01130.jpg
+video_03,bao_sai,,,44.96,45.76,1124,1144,7,video_03_bao_sai_f01130.jpg
+video_03,bao_sai,,,47.24,47.36,1181,1184,4,video_03_bao_sai_f01183.jpg
+video_03,bao_sai,,,62.2,62.52,1555,1563,2,video_03_bao_sai_f01563.jpg
+video_03,bao_sai,,,61.12,61.12,1528,1528,1,video_03_bao_sai_f01528.jpg

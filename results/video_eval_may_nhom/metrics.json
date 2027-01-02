@@ -1,0 +1,400 @@
+{
+  "hardware": {
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "logical_cores": "12",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.0",
+    "opencv": "5.1.0",
+    "numpy": "2.0.2"
+  },
+  "iou_threshold": 0.5,
+  "results": [
+    {
+      "video": "video_02",
+      "run": "baseline",
+      "frames": 1900,
+      "fps": 22.166591932321033,
+      "ms": 45.11293405198222,
+      "stage_ms": {
+        "preprocessing": 5.67,
+        "detection": 30.64,
+        "ml_classification": 3.6,
+        "decoding": 6.56,
+        "tracking": 0.02
+      },
+      "event": {
+        "gt_events": 12,
+        "tp": 11,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1": 0.9565217391304348,
+        "mean_first_read_delay_s": 0.0,
+        "unread_events": 0,
+        "missed": [
+          "THE-GUI-XE-0456"
+        ],
+        "extra": []
+      },
+      "frame": {
+        "gt_boxes": 1980,
+        "tp": 1901,
+        "fp": 7,
+        "fn": 79,
+        "precision": 0.9963312368972747,
+        "recall": 0.9601010101010101,
+        "f1": 0.977880658436214,
+        "mean_iou": 0.7041642348287898,
+        "exact_read": 1741,
+        "exact_read_rate": 0.8792929292929293,
+        "cer_on_read": 0.0,
+        "read": 1741,
+        "id_switches": 0,
+        "per_condition": {
+          "chuan": {
+            "n": 160,
+            "detected": 160,
+            "exact": 160
+          },
+          "nghieng": {
+            "n": 165,
+            "detected": 130,
+            "exact": 130
+          },
+          "thieu_sang": {
+            "n": 325,
+            "detected": 325,
+            "exact": 325
+          },
+          "bong_do": {
+            "n": 350,
+            "detected": 306,
+            "exact": 306
+          },
+          "nhieu_ma": {
+            "n": 495,
+            "detected": 495,
+            "exact": 495
+          },
+          "che_khuat": {
+            "n": 160,
+            "detected": 160,
+            "exact": 0
+          },
+          "nhieu": {
+            "n": 325,
+            "detected": 325,
+            "exact": 325
+          }
+        }
+      },
+      "ms_p95": 79.212075000396
+    },
+    {
+      "video": "video_02",
+      "run": "improved",
+      "frames": 1900,
+      "fps": 24.93603143446404,
+      "ms": 40.10261226322894,
+      "stage_ms": {
+        "preprocessing": 5.51,
+        "detection": 19.93,
+        "ml_classification": 3.66,
+        "decoding": 10.68,
+        "tracking": 0.44
+      },
+      "event": {
+        "gt_events": 12,
+        "tp": 11,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1": 0.9565217391304348,
+        "mean_first_read_delay_s": 0.0,
+        "unread_events": 1,
+        "missed": [
+          "THE-GUI-XE-0456"
+        ],
+        "extra": []
+      },
+      "frame": {
+        "gt_boxes": 1980,
+        "tp": 1976,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.9994941831057157,
+        "recall": 0.997979797979798,
+        "f1": 0.9987364164771292,
+        "mean_iou": 0.6998107208041793,
+        "exact_read": 1820,
+        "exact_read_rate": 0.9191919191919192,
+        "cer_on_read": 0.0,
+        "read": 1820,
+        "id_switches": 0,
+        "per_condition": {
+          "chuan": {
+            "n": 160,
+            "detected": 160,
+            "exact": 160
+          },
+          "nghieng": {
+            "n": 165,
+            "detected": 165,
+            "exact": 165
+          },
+          "thieu_sang": {
+            "n": 325,
+            "detected": 325,
+            "exact": 325
+          },
+          "bong_do": {
+            "n": 350,
+            "detected": 350,
+            "exact": 350
+          },
+          "nhieu_ma": {
+            "n": 495,
+            "detected": 495,
+            "exact": 495
+          },
+          "che_khuat": {
+            "n": 160,
+            "detected": 156,
+            "exact": 0
+          },
+          "nhieu": {
+            "n": 325,
+            "detected": 325,
+            "exact": 325
+          }
+        }
+      },
+      "ms_p95": 89.26044503750745
+    },
+    {
+      "video": "video_02",
+      "run": "opencv_direct",
+      "fps": 19.218022546524413,
+      "ms": 52.034489895051685,
+      "opencv": {
+        "exact_read_rate": 0.794949494949495,
+        "exact_read": 1574,
+        "gt_boxes": 1980,
+        "ms_per_frame": 53.65696663157906,
+        "fps": 18.636908919325005
+      },
+      "ms_p95": 88.51033502432983
+    },
+    {
+      "video": "video_03",
+      "run": "baseline",
+      "frames": 1900,
+      "fps": 25.15299957349847,
+      "ms": 39.756689737060746,
+      "stage_ms": {
+        "preprocessing": 5.04,
+        "detection": 27.21,
+        "ml_classification": 3.06,
+        "decoding": 3.57,
+        "tracking": 0.02
+      },
+      "event": {
+        "gt_events": 11,
+        "tp": 9,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "f1": 0.9,
+        "mean_first_read_delay_s": 0.0,
+        "unread_events": 0,
+        "missed": [
+          "MAU-XET-NGHIEM-3391",
+          "CA-PHE-TRUNG-NGUYEN-250G"
+        ],
+        "extra": []
+      },
+      "frame": {
+        "gt_boxes": 1820,
+        "tp": 1466,
+        "fp": 42,
+        "fn": 354,
+        "precision": 0.9721485411140584,
+        "recall": 0.8054945054945055,
+        "f1": 0.8810096153846153,
+        "mean_iou": 0.7105168748103857,
+        "exact_read": 1452,
+        "exact_read_rate": 0.7978021978021979,
+        "cer_on_read": 0.0,
+        "read": 1452,
+        "id_switches": 0,
+        "per_condition": {
+          "rung_lac": {
+            "n": 175,
+            "detected": 174,
+            "exact": 160
+          },
+          "xa_nho": {
+            "n": 180,
+            "detected": 180,
+            "exact": 180
+          },
+          "mo_net": {
+            "n": 170,
+            "detected": 170,
+            "exact": 170
+          },
+          "xoay": {
+            "n": 180,
+            "detected": 180,
+            "exact": 180
+          },
+          "thieu_sang": {
+            "n": 165,
+            "detected": 165,
+            "exact": 165
+          },
+          "nghieng": {
+            "n": 160,
+            "detected": 137,
+            "exact": 137
+          },
+          "bong_do": {
+            "n": 170,
+            "detected": 0,
+            "exact": 0
+          },
+          "dao_mau": {
+            "n": 160,
+            "detected": 0,
+            "exact": 0
+          },
+          "che_khuat": {
+            "n": 150,
+            "detected": 150,
+            "exact": 150
+          },
+          "nhieu_ma": {
+            "n": 310,
+            "detected": 310,
+            "exact": 310
+          }
+        }
+      },
+      "ms_p95": 52.13582998840138
+    },
+    {
+      "video": "video_03",
+      "run": "improved",
+      "frames": 1900,
+      "fps": 18.659169776280983,
+      "ms": 53.592952526278644,
+      "stage_ms": {
+        "preprocessing": 5.17,
+        "detection": 19.62,
+        "ml_classification": 3.47,
+        "decoding": 24.02,
+        "tracking": 0.38
+      },
+      "event": {
+        "gt_events": 11,
+        "tp": 10,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "f1": 0.9523809523809523,
+        "mean_first_read_delay_s": 0.0,
+        "unread_events": 3,
+        "missed": [
+          "CA-PHE-TRUNG-NGUYEN-250G"
+        ],
+        "extra": []
+      },
+      "frame": {
+        "gt_boxes": 1820,
+        "tp": 1653,
+        "fp": 24,
+        "fn": 167,
+        "precision": 0.9856887298747764,
+        "recall": 0.9082417582417582,
+        "f1": 0.9453817557906777,
+        "mean_iou": 0.7080103072546032,
+        "exact_read": 1653,
+        "exact_read_rate": 0.9082417582417582,
+        "cer_on_read": 0.0,
+        "read": 1653,
+        "id_switches": 0,
+        "per_condition": {
+          "rung_lac": {
+            "n": 175,
+            "detected": 175,
+            "exact": 175
+          },
+          "xa_nho": {
+            "n": 180,
+            "detected": 180,
+            "exact": 180
+          },
+          "mo_net": {
+            "n": 170,
+            "detected": 170,
+            "exact": 170
+          },
+          "xoay": {
+            "n": 180,
+            "detected": 180,
+            "exact": 180
+          },
+          "thieu_sang": {
+            "n": 165,
+            "detected": 165,
+            "exact": 165
+          },
+          "nghieng": {
+            "n": 160,
+            "detected": 153,
+            "exact": 153
+          },
+          "bong_do": {
+            "n": 170,
+            "detected": 170,
+            "exact": 170
+          },
+          "dao_mau": {
+            "n": 160,
+            "detected": 0,
+            "exact": 0
+          },
+          "che_khuat": {
+            "n": 150,
+            "detected": 150,
+            "exact": 150
+          },
+          "nhieu_ma": {
+            "n": 310,
+            "detected": 310,
+            "exact": 310
+          }
+        }
+      },
+      "ms_p95": 233.12697003420905
+    },
+    {
+      "video": "video_03",
+      "run": "opencv_direct",
+      "fps": 17.841805813142653,
+      "ms": 56.04813831475392,
+      "opencv": {
+        "exact_read_rate": 0.7241758241758242,
+        "exact_read": 1318,
+        "gt_boxes": 1820,
+        "ms_per_frame": 56.42509442105262,
+        "fps": 17.722611016613428
+      },
+      "ms_p95": 90.33928998105694
+    }
+  ]
+}

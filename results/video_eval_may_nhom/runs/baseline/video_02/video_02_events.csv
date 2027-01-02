@@ -1,0 +1,12 @@
+﻿event_id,track_id,text,status,start_frame,end_frame,start_time_s,end_time_s,duration_s,frames_detected,frames_flow,votes,vote_ratio,mean_ml_score,evidence
+1,0,https://www.hcmus.edu.vn/tuyen-sinh,da_doc,15,174,0.6,6.96,6.4,160,0,160,1.0,1.0,
+2,0,SP-0147|Dien tro 10k|200,da_doc,195,330,7.8,13.2,5.44,130,0,130,1.0,0.994,
+3,0,PHIEU-MUON-SACH-2026-0931,da_doc,390,549,15.6,21.96,6.4,160,0,160,1.0,1.0,
+4,0,TAI-SAN-OSC-DS1054Z,da_doc,570,734,22.8,29.36,6.6,165,0,165,1.0,1.0,
+5,0,BAN-SO-12,da_doc,765,929,30.6,37.16,6.6,142,0,142,1.0,0.988,
+6,0,https://docs.python.org/3/,da_doc,955,1134,38.2,45.36,7.2,165,0,165,1.0,0.991,
+7,0,VACCINE-LO-7782,da_doc,1165,1329,46.6,53.16,6.6,165,0,165,1.0,1.0,
+8,0,VACCINE-LO-7781,da_doc,1165,1329,46.6,53.16,6.6,165,0,165,1.0,1.0,
+9,0,VACCINE-LO-7783,da_doc,1165,1329,46.6,53.16,6.6,165,0,165,1.0,1.0,
+10,0,GHE-C07-RAP-3,da_doc,1540,1699,61.6,67.96,6.4,160,0,160,1.0,1.0,
+11,0,https://opencv.org,da_doc,1720,1884,68.8,75.36,6.6,165,0,165,1.0,1.0,
