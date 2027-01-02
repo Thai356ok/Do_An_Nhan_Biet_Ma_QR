@@ -7,6 +7,7 @@ Khởi chạy từ thư mục gốc dự án (sau khi kích hoạt môi trườn
 
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 from pathlib import Path
 import sys
@@ -16,6 +17,7 @@ from typing import Any
 import cv2
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 import streamlit as st
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -30,6 +32,7 @@ from src.pipeline import (
     load_pipeline_config,
     run_scenario_benchmark,
 )
+from src.video_processor import load_path_config, load_video_configs, process_video
 
 
 st.set_page_config(
@@ -112,6 +115,7 @@ def build_sidebar_config(pipeline: QRRecognitionPipeline) -> PipelineConfig:
     st.sidebar.subheader("2. Phát hiện & Nắn phẳng")
     canny_sigma = st.sidebar.slider("Canny Sigma (ngưỡng tự động)", 0.10, 0.60, float(default_cfg.canny_sigma), 0.01)
     enable_fallback = st.sidebar.checkbox("Bật dự phòng Canny + Harris", value=bool(default_cfg.enable_fallback_quad))
+    multi_bin = st.sidebar.checkbox("Tìm cụm định vị trên nhiều ảnh nhị phân", value=bool(default_cfg.multi_binarize))
     patch_opts = [192, 256, 320]
     patch_default = default_cfg.output_patch_size if default_cfg.output_patch_size in patch_opts else 256
     patch_size = st.sidebar.select_slider("Kích thước ảnh QR sau nắn", options=patch_opts, value=patch_default)
@@ -120,8 +124,15 @@ def build_sidebar_config(pipeline: QRRecognitionPipeline) -> PipelineConfig:
     use_ml = st.sidebar.checkbox("Bật bộ lọc xác thực HOG/LBP + ML", value=bool(default_cfg.use_ml_filter))
     ml_thresh = st.sidebar.slider("Ngưỡng xác suất QR", 0.10, 0.95, float(default_cfg.ml_threshold), 0.05)
 
+    decode_verify = st.sidebar.checkbox(
+        "Nhận ứng viên bị bộ phân loại loại nếu giải mã được", value=bool(default_cfg.decode_verify)
+    )
+
     return PipelineConfig(
         max_width=default_cfg.max_width,
+        detector_params=default_cfg.detector_params,
+        multi_binarize=multi_bin,
+        decode_verify=decode_verify,
         enhance_method=enhance_method,
         clahe_clip_limit=clahe_clip,
         gamma=gamma_val,
@@ -359,6 +370,83 @@ def render_webcam_tab(pipeline: QRRecognitionPipeline, cfg: PipelineConfig) -> N
         cap.release()
 
 
+def render_video_tab(pipeline: QRRecognitionPipeline, cfg: PipelineConfig) -> None:
+    """Tab xử lý video MP4: tracking, xuất video chú thích, CSV và ảnh bằng chứng."""
+    st.header("Nhận biết mã QR trong video MP4")
+    paths = load_path_config("config/config.json")
+    output_root = paths.resolve("output_dir")
+    sample_dir = paths.resolve("videos_dir")
+    samples = sorted(sample_dir.glob("*.mp4")) if sample_dir.exists() else []
+    source = st.radio("Nguồn video", ["Video trong dự án", "Tải video lên"], horizontal=True)
+
+    video_path: Path | None = None
+    if source == "Tải video lên":
+        up = st.file_uploader("Chọn video MP4", type=["mp4", "avi", "mov"])
+        if up is not None:
+            upload_dir = output_root / "uploads"
+            upload_dir.mkdir(parents=True, exist_ok=True)
+            video_path = upload_dir / Path(up.name).name
+            video_path.write_bytes(up.getbuffer())
+    elif samples:
+        video_path = st.selectbox("Chọn video", samples, format_func=lambda p: p.name)
+    else:
+        st.info(f"Chưa có video trong `{sample_dir}`. Chạy `python tools/make_test_videos.py` để tạo.")
+
+    limit = st.number_input("Số khung tối đa (0 = cả video)", min_value=0, value=0, step=100)
+    if video_path is not None and st.button("Xử lý video", type="primary"):
+        _, track_cfg, video_cfg = load_video_configs("config/config.json")
+        run_cfg = replace(cfg, lazy_fallback_maps=True)
+        bar = st.progress(0.0)
+        preview = st.empty()
+
+        def on_frame(idx: int, total: int, vis: np.ndarray) -> None:
+            if idx % 10 == 0:
+                bar.progress(min(1.0, (idx + 1) / max(total, 1)), text=f"Khung {idx + 1}/{total or '?'}")
+                preview.image(_bgr_to_rgb(vis), use_container_width=True)
+
+        try:
+            summary = process_video(
+                video_path, output_root, run_cfg, track_cfg, video_cfg,
+                pipeline=pipeline, max_frames=int(limit) or None, on_frame=on_frame,
+            )
+            st.session_state["video_result"] = (video_path.stem, summary)
+        except (FileNotFoundError, ValueError, RuntimeError) as exc:
+            st.error(str(exc))
+        bar.empty()
+        preview.empty()
+
+    if "video_result" not in st.session_state:
+        return
+    name, summary = st.session_state["video_result"]
+    out_dir = output_root / name
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Tổng lượt mã QR", summary["events_total"])
+    c2.metric("Đã đọc được", summary["events_read"])
+    c3.metric("Thời lượng", f"{summary['duration_s']:.1f} s")
+    c4.metric("Tốc độ xử lý", f"{summary['fps_processing']:.1f} FPS")
+
+    video_out = out_dir / f"{name}_annotated.mp4"
+    if video_out.exists():
+        st.video(str(video_out))
+    events_csv = out_dir / f"{name}_events.csv"
+    if events_csv.exists():
+        st.subheader("Các lượt mã QR")
+        st.dataframe(pd.read_csv(events_csv, encoding="utf-8-sig"), use_container_width=True, hide_index=True)
+        d1, d2 = st.columns(2)
+        d1.download_button("Tải events.csv", events_csv.read_bytes(), events_csv.name, "text/csv")
+        det_csv = out_dir / f"{name}_detections.csv"
+        d2.download_button("Tải detections.csv", det_csv.read_bytes(), det_csv.name, "text/csv")
+    timeline = out_dir / f"{name}_timeline.png"
+    if timeline.exists():
+        st.image(str(timeline), use_container_width=True)
+    evidence = sorted((out_dir / "evidence").glob("*.jpg"))
+    if evidence:
+        st.subheader("Ảnh bằng chứng")
+        cols = st.columns(3)
+        for i, img in enumerate(evidence):
+            cols[i % 3].image(str(img), caption=img.name, use_container_width=True)
+
+
 def render_benchmark_tab(pipeline: QRRecognitionPipeline) -> None:
     """Tab 3: Đánh giá so sánh Pipeline vs. Baseline và kết quả đánh giá mô hình Học máy."""
     st.header("Đánh giá & So sánh Hiệu năng (Benchmark)")
@@ -462,16 +550,17 @@ def render_benchmark_tab(pipeline: QRRecognitionPipeline) -> None:
 
 def main() -> None:
     st.title("🔍 Hệ thống Nhận biết Mã QR — Thị giác Máy tính")
-    st.caption("Pipeline xử lý ảnh cổ điển kết hợp Học máy: Tiền xử lý → Canny/Harris & Biến đổi phối cảnh → HOG/LBP + SVM → Giải mã")
+    st.caption("Pipeline xử lý ảnh cổ điển kết hợp Học máy: Tiền xử lý → Canny/Harris & Biến đổi phối cảnh → HOG/LBP + Hồi quy logistic → Giải mã")
 
     pipeline = get_pipeline()
     cfg = build_sidebar_config(pipeline)
 
-    tab1, tab2, tab3 = st.tabs(
+    tab1, tab2, tab3, tab4 = st.tabs(
         [
             "🖼️ 1. Phân tích ảnh tĩnh",
             "📷 2. Quét Webcam Real-time",
             "📊 3. Đánh giá & So sánh",
+            "🎬 4. Xử lý video MP4",
         ]
     )
 
@@ -481,6 +570,8 @@ def main() -> None:
         render_webcam_tab(pipeline, cfg)
     with tab3:
         render_benchmark_tab(pipeline)
+    with tab4:
+        render_video_tab(pipeline, cfg)
 
 
 if __name__ == "__main__":
